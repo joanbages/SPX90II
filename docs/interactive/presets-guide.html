@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPX90II for Max — practise the PRESETS</title>
+<style>
+  :root { --bg:#141417; --card:#1d1d21; --line:#3a3a40; --ink:#efefef; --mute:#a9a9ae; --yel:#f0c450; --grn:#5fcd78; --blu:#5aa5ff; --org:#eb8c28; --red:#dc4646; --lcd:#b8c85a; --lcdink:#1e2410; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { padding:22px 28px 6px; }
+  h1 { margin:0; font-size:28px; } h1 span { color:var(--yel); }
+  header p { margin:6px 0 0; color:var(--mute); max-width:980px; }
+  main { display:grid; grid-template-columns: minmax(0,1.55fr) minmax(320px,1fr); gap:22px; padding:18px 28px 40px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+  .card h2 { margin:0 0 10px; font-size:18px; letter-spacing:.02em; color:var(--mute); text-transform:uppercase; }
+  /* rack */
+  .rack { background:#0e0e10; border:1px solid #333; border-radius:12px; padding:14px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .pwr { width:62px; height:62px; border-radius:6px; background:#c9c9c9; border:3px solid #555; cursor:pointer; }
+  .pwr.on { background:#e8e8e8; box-shadow:0 0 0 3px var(--grn); }
+  .lbl { font-size:11px; color:var(--mute); text-align:center; margin-top:4px; letter-spacing:.05em; }
+  .digits { font:700 54px/1 "Courier New", monospace; color:#ff4a32; background:#050505; padding:6px 10px; border-radius:6px; min-width:94px; text-align:center; text-shadow:0 0 8px rgba(255,60,40,.5); }
+  .digits.blink { opacity:.35; }
+  .lcd { font:700 22px/1.25 "Courier New", monospace; background:var(--lcd); color:var(--lcdink); padding:10px 14px; border-radius:6px; border:4px solid #3b3b3b; min-width:300px; white-space:pre; letter-spacing:.12em; }
+  .lcd.off { background:#5d6434; color:transparent; }
+  .keys { display:grid; grid-template-columns: repeat(3, auto); gap:8px; }
+  button { font:600 14px/1 inherit; font-family:inherit; color:#fff; background:#2c2c31; border:2px solid #5a7a5a; border-radius:8px; padding:10px 12px; cursor:pointer; min-width:84px; }
+  button:hover { filter:brightness(1.2); }
+  button:disabled { opacity:.35; cursor:default; }
+  button.big { font-size:18px; padding:14px 16px; }
+  .b-blue { background:#3b5fa8; border-color:#5a7fd0; } .b-green { background:#3c8a52; border-color:#5fcd78; } .b-orange { background:#b3742f; border-color:#eb8c28; } .b-red { background:#9b3939; border-color:#dc4646; } .b-dark { background:#3a3a40; border-color:#55555c; }
+  .hl { animation: pulse 1.1s infinite; box-shadow:0 0 0 4px var(--yel); }
+  @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(240,196,80,.25); } }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  /* presets window */
+  .pwin { margin-top:16px; }
+  .pdisp { background:#050608; border:1px solid #444; border-radius:10px; padding:12px 16px; }
+  .pdisp .big { font-size:32px; font-weight:800; color:var(--blu); } .pdisp .sub { color:var(--yel); margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; } .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+  select { width:100%; background:#25252a; color:#fff; border:1px solid #444; border-radius:6px; padding:9px; font:inherit; }
+  .status { color:#9fdca8; min-height:22px; margin-top:10px; }
+  label.tog { display:flex; gap:10px; align-items:center; margin-top:12px; font-weight:700; cursor:pointer; } label.tog input { width:24px; height:24px; accent-color: var(--yel); }
+  .pedal { margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .pedal button { min-width:120px; }
+  /* tour */
+  ol.tour { margin:0; padding-left:0; list-style:none; counter-reset:s; }
+  ol.tour li { counter-increment:s; position:relative; padding:10px 10px 10px 52px; border-radius:10px; margin-bottom:8px; border:1px solid var(--line); color:var(--mute); }
+  ol.tour li::before { content:counter(s); position:absolute; left:10px; top:9px; width:30px; height:30px; border-radius:50%; background:#33333a; color:#fff; display:grid; place-items:center; font-weight:800; }
+  ol.tour li.now { border-color:var(--yel); color:var(--ink); background:#26241c; } ol.tour li.now::before { background:var(--yel); color:#000; }
+  ol.tour li.done { color:#cfe9d4; } ol.tour li.done::before { content:"✓"; background:var(--grn); }
+  ol.tour b { color:var(--ink); }
+  pre.file { background:#0c0c0e; border:1px solid #333; border-radius:8px; padding:10px; font:12px/1.4 Menlo, Consolas, monospace; color:#cfd; white-space:pre-wrap; word-break:break-all; max-height:230px; overflow:auto; margin:0; }
+  .note { color:var(--mute); font-size:13px; }
+  /* program list */
+  dialog { background:#1b1b1f; color:var(--ink); border:1px solid #555; border-radius:12px; max-width:900px; width:94vw; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .plist { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:6px; }
+  .plist button { text-align:left; min-width:0; padding:8px 10px; border-color:#555; }
+  .plist button b { color:var(--yel); display:inline-block; width:30px; }
+  .plist button.snd::after { content:" ♪"; color:var(--grn); }
+  .param { font-size:13px; color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>SPX90II for Max</span> — practise the PRESETS</h1>
+  <p>A simulation of the rack and of its PRESETS window, to learn the steps before using the patch in Max 8. The sounds are short examples rendered by the real SPX90II engine (programs with ♪); the patch itself processes your microphone or a sound file. Follow the steps on the right — the button to press next is highlighted.</p>
+  <p class="note">SPX90II for Max 1.0 · Joan Bagés Rubí · <a href="https://www.joanbages.com" style="color:inherit">www.joanbages.com</a> · 2026 · free and open (GPL-3.0). Programmed with AI: Claude Code (Anthropic) wrote the code — this guide too — and ChatGPT Codex (OpenAI) reviewed it, under the direction of the composer.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>The rack</h2>
+    <div class="rack">
+      <div><div id="pwr" class="pwr" title="POWER"></div><div class="lbl">POWER</div></div>
+      <div><div id="dig" class="digits">--</div><div class="lbl">MEMORY</div></div>
+      <div id="lcd" class="lcd off">                &#10;                </div>
+      <div class="keys">
+        <button id="kParam" class="b-dark">PARAMETER</button><button id="kDup" class="b-dark">DATA ▲</button><button id="kMup" class="b-dark">MEMORY ▲</button>
+        <button id="kRecall" class="b-dark">RECALL</button><button id="kDdn" class="b-dark">DATA ▼</button><button id="kMdn" class="b-dark">MEMORY ▼</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="kList" class="b-green">PROGRAM LIST…</button>
+      <button id="kPresets" class="b-blue">PRESETS…</button>
+      <span class="note">MEMORY ▲▼ chooses (the number blinks), RECALL loads. PARAMETER and DATA ▲▼ change the sound.</span>
+    </div>
+
+    <div id="pwin" class="pwin card" hidden>
+      <h2>PRESETS window</h2>
+      <div class="pdisp"><div id="pBig" class="big">NO PRESETS</div><div id="pSub" class="sub">SAVE NEW stores the sound you hear now</div></div>
+      <div class="grid2"><button id="pPrev" class="big b-blue">◀ PREV</button><button id="pNext" class="big b-blue">NEXT ▶</button></div>
+      <div class="row"><span class="note" style="width:50px">GO TO</span><select id="pGo" style="flex:1"></select></div>
+      <div class="grid2"><button id="pSave" class="big b-green">SAVE NEW</button><button id="pOver" class="big b-orange">OVERWRITE</button></div>
+      <div class="grid4"><button id="pUp" class="b-dark">MOVE ▲</button><button id="pDown" class="b-dark">MOVE ▼</button><button id="pDel" class="b-red">DELETE</button><button id="pClear" class="b-red">CLEAR ALL</button></div>
+      <label class="tog"><input id="pFoot" type="checkbox"> FOOT SWITCH STEPS THE PRESETS</label>
+      <div class="row"><div id="pStat" class="status"></div>
+        <div class="pedal"><span class="note">space = pedal · B = back</span><button id="pedal" class="b-dark big">PEDAL</button></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>Step by step</h2>
+      <ol id="tour" class="tour"></ol>
+      <div class="row"><button id="restart" class="b-dark">Start again</button><span id="tourMsg" class="note"></span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>spx90ii-presets.txt</h2>
+      <p class="note" style="margin-top:0">This is what the patch writes next to SPX90II.maxpat at every change (shortened: the real lines hold every parameter of the program; the names are the real ones).</p>
+      <pre id="file" class="file">(the file is created by the first SAVE NEW)</pre>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">PROGRAM LIST <span class="note">— click a number to load it (♪ = example sound in this guide)</span></h2>
+  <div id="plist" class="plist"></div>
+  <div class="row"><button id="dlgClose" class="b-dark">Close</button></div>
+</dialog>
+
+<script>
+"use strict";
+var ROM = ["", "REV 1 HALL", "REV 2 ROOM", "REV 3 VOCAL", "REV 4 PLATE", "EARLY REF. 1", "EARLY REF. 2", "DELAY L,R",
+  "STEREO ECHO", "STEREO FLANGE A", "STEREO FLANGE B", "CHORUS A", "CHORUS B", "STEREO PHASING", "TREMOLO", "SYMPHONIC",
+  "GATE REVERB", "REVERSE GATE", "ADR-NOISE GATE", "COMPRESSOR", "REVERB & GATE", "PITCH CHANGE A", "PITCH CHANGE B",
+  "PITCH CHANGE C", "PITCH CHANGE D", "FREEZE A", "FREEZE B", "PAN", "TRIGGERED PAN", "DELAY VIBRATO", "PARAMETRIC EQ."];
+var XN = ["REVERSE DELAY", "DYN FILTER", "FREQ SHIFT", "RING MOD", "SHIMMER", "GRAIN FREEZE", "GRANULAR", "REVERSE IN", "RESYNTH"];
+function pname(n) { return n <= 30 ? ROM[n] : (n >= 91 ? XN[n - 91] : "(empty memory)"); }
+// a few parameters, as on the LCD (the real rack has all of them)
+var PARAMS = {
+  1: [["REV TIME", 2.6, 0.3, 99, 0.1, "s", "rt"], ["HIGH", 0.6, 0.1, 1, 0.1, "", "high"]],
+  8: [["Lch DLY", 170, 0.1, 1000, 1, "ms", "ldly"], ["Lch F.B", 60, -99, 99, 1, "%", "lfb"]],
+  11: [["MOD FRQ", 0.3, 0.1, 20, 0.1, "Hz", "cfreq"], ["DM DEPTH", 50, 0, 100, 1, "%", "dm"]],
+  22: [["1 PITCH", 0, -12, 12, 1, "", "p1"], ["2 PITCH", 0, -12, 12, 1, "", "p2"]],
+  26: [["REC MODE", 1, 0, 1, 1, "rec", "frecmode"], ["LOOP", 1, 0, 1, 1, "onoff", "floop"]],
+  95: [["REV TIME", 6, 0.3, 99, 0.1, "s", "rt"], ["SHIMMER", 50, 0, 100, 1, "%", "shamt"]],
+  97: [["SIZE", 80, 10, 500, 1, "ms", "gsize"], ["DENSITY", 30, 1, 100, 1, "/s", "gdens"]],
+  99: [["HARMONICS", 8, 1, 16, 1, "", "rsnh"], ["WAVE", 3, 0, 3, 1, "wave", "rswave"]]
+};
+var ALGO = { 1: 1, 8: 7, 11: 4, 22: 2, 26: 21, 95: 26, 97: 28, 99: 29 };
+function fmt(p, v) {
+  if (p[5] === "rec") return v ? "MANUAL" : "AUTO";
+  if (p[5] === "onoff") return v ? "ON" : "OFF";
+  if (p[5] === "wave") return ["SINE", "TRI", "SQUARE", "FM"][v];
+  if (p[0].indexOf("PITCH") >= 0) return (v > 0 ? "+" : "") + v;
+  return (Math.round(v * 10) / 10) + p[5];
+}
+function soundFor(mem, vals) {
+  if (mem === 1) return "pr1-rev"; if (mem === 8) return "pr3-echo"; if (mem === 11) return "fx-chorus";
+  if (mem === 22) return (vals && vals[0] !== 0) ? "pr2-pitch" : "mal-dry";
+  if (mem === 26) return "fx-freeze"; if (mem === 95) return "pr4-shimmer"; if (mem === 97) return "fx-granular"; if (mem === 99) return "fx-resynth";
+  return null;
+}
+var audio = null;
+function play(name) {
+  try { if (audio) { audio.pause(); } if (!name) return; audio = new Audio("audio/" + name + ".mp3"); audio.play().catch(function () {}); } catch (e) {}
+}
+// ---------------- state
+var S = { power: 0, cur: 1, sel: 1, edit: null, pIndex: 0, msg: null, msgT: 0,
+          presets: [], pCur: -1, pFoot: 0, clearArm: 0, winOpen: false };
+function fresh(mem) { var pr = PARAMS[mem] || []; return { mem: mem, name: pname(mem), vals: pr.map(function (p) { return p[1]; }) }; }
+function $(id) { return document.getElementById(id); }
+function pad(s, n) { s = String(s); while (s.length < n) s += " "; return s.substring(0, n); }
+function showMsg(t) { S.msg = t; clearTimeout(S.msgT); S.msgT = setTimeout(function () { S.msg = null; draw(); }, 1300); }
+function recall(n) {
+  if (!S.power) return;
+  S.sel = n;
+  if (n > 30 && n < 91) { showMsg("NO DATA"); draw(); return; }
+  S.cur = n; S.edit = fresh(n); S.pIndex = 0; play(soundFor(n, S.edit.vals)); check(); draw();
+}
+function data(dir) {
+  if (!S.power || !S.edit) return;
+  var pr = PARAMS[S.edit.mem]; if (!pr) { showMsg("(not in this guide)"); draw(); return; }
+  var p = pr[S.pIndex], v = S.edit.vals[S.pIndex] + dir * p[4];
+  S.edit.vals[S.pIndex] = Math.max(p[2], Math.min(p[3], Math.round(v * 10) / 10));
+  check(); draw();
+}
+// ---------------- presets (same rules as spx90ii_panel.js)
+function snap() { return { mem: S.edit.mem, name: S.edit.name, vals: S.edit.vals.slice() }; }
+function stat(t) { $("pStat").textContent = t; }
+function pRecall(i) {
+  if (!S.power) { stat("Switch the rack on (POWER) first"); return; }
+  if (!S.presets.length) { stat("No presets yet: press SAVE NEW"); return; }
+  i = Math.max(0, Math.min(S.presets.length - 1, i));
+  var p = S.presets[i]; S.pCur = i;
+  S.edit = { mem: p.mem, name: p.name, vals: p.vals.slice() }; S.cur = S.sel = p.mem; S.pIndex = 0;
+  showMsg("PRESET " + (i + 1) + "/" + S.presets.length); stat("Preset " + (i + 1) + " loaded");
+  play(soundFor(p.mem, p.vals)); check(); draw();
+}
+function psave() { if (!S.power || !S.edit) { stat("Switch the rack on (POWER) first"); return; }
+  S.presets.push(snap()); S.pCur = S.presets.length - 1; showMsg("PRESET " + (S.pCur + 1) + " SAVED"); stat("Saved as preset " + (S.pCur + 1)); check(); draw(); }
+function pover() { if (S.pCur < 0) { psave(); return; } S.presets[S.pCur] = snap(); showMsg("PRESET " + (S.pCur + 1) + " UPDATED"); stat("Preset " + (S.pCur + 1) + " overwritten"); check(); draw(); }
+function pnext() { if (!S.presets.length) { pRecall(0); return; } pRecall(S.pCur < 0 || S.pCur >= S.presets.length - 1 ? 0 : S.pCur + 1); }
+function pprev() { if (!S.presets.length) { pRecall(0); return; } pRecall(S.pCur <= 0 ? S.presets.length - 1 : S.pCur - 1); }
+function pdel() { if (S.pCur < 0) { stat("No preset selected"); return; } var g = S.pCur + 1; S.presets.splice(S.pCur, 1);
+  if (S.pCur >= S.presets.length) S.pCur = S.presets.length - 1; stat("Preset " + g + " deleted (the sound is not changed)"); check(); draw(); }
+function pclear() {
+  if (!S.presets.length) { stat("There are no presets"); return; }
+  if (!S.clearArm) { S.clearArm = 1; stat("Press CLEAR ALL again to delete all " + S.presets.length + " presets"); setTimeout(function () { if (S.clearArm) { S.clearArm = 0; stat("CLEAR ALL cancelled"); } }, 3000); return; }
+  S.clearArm = 0; var n = S.presets.length; S.presets = []; S.pCur = -1; stat("All " + n + " presets deleted"); check(); draw();
+}
+function pmove(d) { if (S.pCur < 0) { stat("No preset selected"); return; } var j = S.pCur + d; if (j < 0 || j >= S.presets.length) return;
+  var t = S.presets[S.pCur]; S.presets[S.pCur] = S.presets[j]; S.presets[j] = t; S.pCur = j; stat("Moved to number " + (j + 1)); draw(); }
+function pedal(dir) {
+  flashPedal();
+  if (!S.power) return;
+  if (S.pFoot) { if (dir > 0) pnext(); else pprev(); return; }
+  // without the tick the pedal steps the memories of the range 31–90: empty in this guide
+  showMsg("RANGE: NO DATA"); stat("The pedal steps the memories — tick FOOT SWITCH STEPS THE PRESETS"); draw();
+}
+function flashPedal() { var b = $("pedal"); b.style.background = "#f0c450"; b.style.color = "#000"; setTimeout(function () { b.style.background = ""; b.style.color = ""; }, 160); }
+// ---------------- drawing
+function lcdText() {
+  if (!S.power) return pad("", 16) + "\n" + pad("", 16);
+  var l1 = S.edit ? S.edit.name : "", l2 = "";
+  if (S.edit) { var pr = PARAMS[S.edit.mem]; if (pr) { var p = pr[S.pIndex]; l2 = p[0] + "= " + fmt(p, S.edit.vals[S.pIndex]); } }
+  if (S.msg) l2 = S.msg;
+  return pad(l1, 16) + "\n" + pad(l2, 16);
+}
+var blinkOn = true; setInterval(function () { blinkOn = !blinkOn; if (S.power && S.sel !== S.cur) draw(); }, 300);
+function fileText() {
+  if (!S.presets.length && S.pCur < 0) return "0, current 0 pedal " + S.pFoot + ";";
+  var s = "0, current " + (S.pCur + 1) + " pedal " + S.pFoot + ";\n";
+  S.presets.forEach(function (p, i) {
+    var pr = PARAMS[p.mem] || [];
+    s += (i + 1) + ", mem " + p.mem + " knob 8 byp 0 ftrg 0 algo " + (ALGO[p.mem] || 0) + " name " + p.name.replace(/\s/g, "_");
+    pr.forEach(function (q, k) { s += " " + q[6] + " " + p.vals[k]; });
+    s += " bal 100 lvl 100;\n";
+  });
+  return s;
+}
+function draw() {
+  $("pwr").classList.toggle("on", !!S.power);
+  var d = $("dig"); d.textContent = S.power ? (S.sel < 10 ? " " : "") + S.sel : "--"; d.classList.toggle("blink", S.power && S.sel !== S.cur && !blinkOn);
+  var l = $("lcd"); l.classList.toggle("off", !S.power); l.textContent = lcdText();
+  ["kParam", "kDup", "kDdn", "kMup", "kMdn", "kRecall", "kList", "kPresets"].forEach(function (k) { $(k).disabled = !S.power; });
+  $("pwin").hidden = !S.winOpen;
+  var n = S.presets.length;
+  $("pBig").textContent = !n ? "NO PRESETS" : (S.pCur < 0 ? "- / " + n : "PRESET " + (S.pCur + 1) + " / " + n);
+  if (S.pCur >= 0 && S.presets[S.pCur]) {
+    var p = S.presets[S.pCur], pr = PARAMS[p.mem] || [];
+    $("pSub").textContent = p.name + " · memory " + p.mem + (pr.length ? " · " + pr[0][0] + " " + fmt(pr[0], p.vals[0]) : "");
+  } else $("pSub").textContent = "SAVE NEW stores the sound you hear now";
+  var sel = $("pGo"); sel.innerHTML = "";
+  S.presets.forEach(function (p, i) { var o = document.createElement("option"); o.value = i; o.textContent = (i + 1) + " " + p.name; sel.appendChild(o); });
+  if (S.pCur >= 0) sel.value = S.pCur;
+  $("pFoot").checked = !!S.pFoot;
+  $("file").textContent = n || S.pFoot ? fileText() : "(the file is created by the first SAVE NEW)";
+  drawTour();
+}
+// ---------------- guided tour
+var STEPS = [
+  { t: "Press <b>POWER</b> on the rack.", el: "pwr", ok: function () { return S.power; } },
+  { t: "Open the <b>PRESETS…</b> window.", el: "kPresets", ok: function () { return S.winOpen; } },
+  { t: "The rack shows <b>REV 1 HALL</b>. Press <b>SAVE NEW</b>: it becomes PRESET 1.", el: "pSave", ok: function () { return S.presets.length >= 1; } },
+  { t: "Open <b>PROGRAM LIST…</b> and click <b>22 PITCH CHANGE B</b>.", el: "kList", ok: function () { return S.edit && S.edit.mem === 22 || S.presets.length >= 2; } },
+  { t: "Press <b>DATA ▲</b> until the LCD says <b>1 PITCH= +7</b> (a fifth above). No STORE needed.", el: "kDup", ok: function () { return S.edit && S.edit.mem === 22 && S.edit.vals[0] === 7 || S.presets.length >= 2; } },
+  { t: "Press <b>SAVE NEW</b>: PRESET 2.", el: "pSave", ok: function () { return S.presets.length >= 2; } },
+  { t: "Load <b>26 FREEZE B</b> and <b>95 SHIMMER</b> from the PROGRAM LIST, with <b>SAVE NEW</b> after each one: 4 presets.", el: "kList", ok: function () { return S.presets.length >= 4; } },
+  { t: "Listen: <b>◀ PREV</b>, <b>NEXT ▶</b> or <b>GO TO</b>. After the last one comes the first.", el: "pNext", ok: function () { return S.nexts >= 2; } },
+  { t: "Tick <b>FOOT SWITCH STEPS THE PRESETS</b>.", el: "pFoot", ok: function () { return S.pFoot; } },
+  { t: "Play the piece: press the <b>PEDAL</b> (or the space bar) to go through your 4 sounds.", el: "pedal", ok: function () { return S.pedals >= 4; } },
+  { t: "Done. In Max this list is in <b>spx90ii-presets.txt</b>, next to the patch: copy it to keep one list per piece.", el: null, ok: function () { return false; } }
+];
+S.nexts = 0; S.pedals = 0;
+function tourIndex() { for (var i = 0; i < STEPS.length; i++) if (!STEPS[i].ok()) return i; return STEPS.length - 1; }
+function drawTour() {
+  var k = tourIndex(), ol = $("tour"); ol.innerHTML = "";
+  STEPS.forEach(function (s, i) { var li = document.createElement("li"); li.innerHTML = s.t; li.className = i < k ? "done" : (i === k ? "now" : ""); ol.appendChild(li); });
+  document.querySelectorAll(".hl").forEach(function (e) { e.classList.remove("hl"); });
+  var el = STEPS[k].el && $(STEPS[k].el);
+  if (el) { (el.type === "checkbox" ? el.parentNode : el).classList.add("hl"); }
+  $("tourMsg").textContent = k === STEPS.length - 1 ? "All the steps are done." : "Step " + (k + 1) + " of " + (STEPS.length - 1);
+}
+function check() {}
+// ---------------- program list
+function buildList() {
+  var box = $("plist"), nums = []; for (var i = 1; i <= 30; i++) nums.push(i); for (i = 91; i <= 99; i++) nums.push(i);
+  nums.forEach(function (n) { var b = document.createElement("button"); b.innerHTML = "<b>" + n + "</b>" + pname(n); if (soundFor(n, [7])) b.className = "snd";
+    b.onclick = function () { recall(n); $("dlg").close(); }; box.appendChild(b); });
+}
+// ---------------- events
+$("pwr").onclick = function () { S.power = !S.power; if (S.power) { S.cur = S.sel = 1; S.edit = fresh(1); showMsg(null); } else { S.winOpen = false; play(null); } draw(); };
+$("kMup").onclick = function () { if (S.power) { S.sel = S.sel >= 99 ? 1 : S.sel + 1; draw(); } };
+$("kMdn").onclick = function () { if (S.power) { S.sel = S.sel <= 1 ? 99 : S.sel - 1; draw(); } };
+$("kRecall").onclick = function () { recall(S.sel); };
+$("kParam").onclick = function () { if (S.edit && PARAMS[S.edit.mem]) { S.pIndex = (S.pIndex + 1) % PARAMS[S.edit.mem].length; draw(); } };
+$("kDup").onclick = function () { data(1); }; $("kDdn").onclick = function () { data(-1); };
+$("kList").onclick = function () { $("dlg").showModal(); }; $("dlgClose").onclick = function () { $("dlg").close(); };
+$("kPresets").onclick = function () { S.winOpen = true; draw(); };
+$("pSave").onclick = psave; $("pOver").onclick = pover;
+$("pNext").onclick = function () { S.nexts++; pnext(); }; $("pPrev").onclick = function () { S.nexts++; pprev(); };
+$("pGo").onchange = function () { S.nexts++; pRecall(parseInt(this.value, 10)); };
+$("pUp").onclick = function () { pmove(-1); }; $("pDown").onclick = function () { pmove(1); };
+$("pDel").onclick = pdel; $("pClear").onclick = pclear;
+$("pFoot").onchange = function () { S.pFoot = this.checked ? 1 : 0; stat(S.pFoot ? "Foot switch: next / previous PRESET" : "Foot switch: memories"); draw(); };
+$("pedal").onclick = function () { if (S.pFoot) S.pedals++; pedal(1); };
+document.addEventListener("keydown", function (e) {
+  if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
+  if (e.code === "Space") { e.preventDefault(); if (S.pFoot) S.pedals++; pedal(1); }
+  else if (e.key === "b" || e.key === "B") pedal(-1);
+});
+$("restart").onclick = function () { S = { power: 0, cur: 1, sel: 1, edit: null, pIndex: 0, msg: null, msgT: 0, presets: [], pCur: -1, pFoot: 0, clearArm: 0, winOpen: false, nexts: 0, pedals: 0 }; play(null); stat(""); draw(); };
+buildList(); draw();
+</script>
+</body>
+</html>

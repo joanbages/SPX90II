@@ -1,0 +1,39 @@
+SPX90II for Max — digital emulation of the Yamaha SPX90 II for Max 8
+Copyright (C) 2026 Joan Bagés i Rubí — www.joanbages.com
+
+------------------------------------------------------------------------------------
+CODE (SPX90II.maxpat, spx90ii_panel.js, spx90ii.gendsp and the scripts in tools/)
+------------------------------------------------------------------------------------
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software Foundation,
+either version 3 of the License, or (at your option) any later version
+(GPL-3.0-or-later).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Full text of the licence: https://www.gnu.org/licenses/gpl-3.0.txt
+(the full text is in the file COPYING).
+
+------------------------------------------------------------------------------------
+DOCUMENTATION (docs/: the manual, the illustrated guide, the interactive presets
+guide, the plates "from circuit to code", docs/process/; media/: videos and sound)
+------------------------------------------------------------------------------------
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Any partial reproductions of Yamaha schematics and manuals that may appear in it are
+NOT covered by this licence: they belong to their owners and are quoted, with their
+source, for the purpose of study and commentary.
+
+------------------------------------------------------------------------------------
+TRADEMARKS AND AFFILIATION
+------------------------------------------------------------------------------------
+This project is an independent, unofficial emulation. It is not affiliated with,
+endorsed or sponsored by Yamaha Corporation or Arturia. "Yamaha", "SPX90",
+"Arturia" and "MiniLab" are trademarks of their respective owners and are mentioned
+only to identify the emulated unit and the supported controller.
+
+The Yamaha user manuals, service manuals and schematics used as sources are NOT part
+of this package and must not be redistributed with it
+(docs/yamaha-sources-DO-NOT-DISTRIBUTE stays on the author's computer).

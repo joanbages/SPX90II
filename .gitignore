@@ -1,0 +1,17 @@
+# Yamaha manuals and schematics: personal use only, never published
+docs/yamaha-sources-DO-NOT-DISTRIBUTE/
+# purchased or recorded impulse responses, and rendered ones
+tools/calibration/real-ir/*
+tools/calibration/emulated-ir/
+# system files
+.DS_Store
+__pycache__/
+*.pyc
+# build folders of the tools (rebuilt on demand)
+tools/media/audio/
+tools/media/out/
+tools/docs-build/guide-build/
+tools/docs-build/out/
+tools/docs-build/diagrams/
+tools/media/clips-build/
+tools/media/models/
